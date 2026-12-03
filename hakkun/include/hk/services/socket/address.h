@@ -69,19 +69,19 @@ namespace hk::socket {
                 for (u8 i = 0; i < 4; i++) {
                     char c = *text++;
                     if (c == '.' && i == 0)
-                        return ResultDelimiterBeforeDigit();
+                        HK_THROW(ResultDelimiterBeforeDigit());
                     if (c == '.' || (c == '\0' && lastOctet && i != 0))
                         return value;
                     if (c == '\0')
-                        return ResultEarlyEndOfString();
+                        HK_THROW(ResultEarlyEndOfString());
                     if (c < '0' || c > '9')
-                        return ResultInvalidCharacter();
+                        HK_THROW(ResultInvalidCharacter());
                     value *= 10;
                     value += c - '0';
                     if (value > 0xFF)
-                        return ResultOctetTooLarge();
+                        HK_THROW(ResultOctetTooLarge());
                 }
-                return ResultOctetTooWide();
+                HK_THROW(ResultOctetTooWide());
             };
 
             u32 value2 = 0;

@@ -6,7 +6,7 @@
 #include "hk/sf/sf.h"
 
 namespace hk::diag::ipclogger {
-    IpcLogger IpcLogger::sInstance = {};
+    IpcLogger IpcLogger::sInstance = { };
 
     Result IpcLogger::initialize() {
         if (!sInstance.isDisconnected())
@@ -20,7 +20,7 @@ namespace hk::diag::ipclogger {
             HK_TRY(func(&sessionHandle, "hk:log"));
         } else {
             if (!hk::sm::ServiceManager::instance())
-                return MAKE_RESULT(ResultMissingServiceManager());
+                HK_THROW(ResultMissingServiceManager());
 
             sessionHandle = HK_TRY(hk::sm::ServiceManager::instance()->getServiceHandle<"hk:log">().map([](sf::Service service) {
                 return service.toHandle();

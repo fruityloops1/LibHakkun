@@ -67,7 +67,7 @@ namespace hk::ro {
             }
         }
 
-        return MAKE_RESULT(ResultGnuHashMissing());
+        HK_THROW(ResultGnuHashMissing());
     }
 
     static RoWriteCallback sRoWriteCallback = nullptr;

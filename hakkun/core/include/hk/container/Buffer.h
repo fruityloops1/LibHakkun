@@ -60,7 +60,7 @@ namespace hk {
                 set(nullptr, 0);
                 return ResultSuccess();
             }
-            return ResultNoValue();
+            HK_THROW(ResultNoValue());
         }
 
         constexpr Result setCopy(const Span<const T>& buffer) {

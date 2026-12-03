@@ -90,7 +90,7 @@ namespace hk::hook {
             u32 offset = sh ? imm12 << 12 : imm12;
             *out = page + offset;
         } else
-            return MAKE_RESULT(ResultMismatchedInstruction());
+            HK_THROW(ResultMismatchedInstruction());
         return ResultSuccess();
     }
 #elif __arm__

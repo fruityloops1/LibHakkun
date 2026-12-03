@@ -62,8 +62,7 @@ namespace hk::util {
         hk::Result tryWrite(const void* data, size dataSize) {
             checkReadOnly();
 
-            if (hasSize() && mCursor + dataSize > mSize)
-                return MAKE_RESULT(hk::ResultOutOfRange());
+            HK_UNLESS(!(hasSize() && mCursor + dataSize > mSize), hk::ResultOutOfRange());
 
             memcpy(cast<void*>(mBuffer + mCursor), data, dataSize);
             mCursor += dataSize;
@@ -139,8 +138,7 @@ namespace hk::util {
         }
 
         hk::Result tryRead(void* out, size dataSize) {
-            if (hasSize() && mCursor + dataSize > mSize)
-                return MAKE_RESULT(hk::ResultOutOfRange());
+            HK_UNLESS(!(hasSize() && mCursor + dataSize > mSize), hk::ResultOutOfRange());
 
             memcpy(out, cast<const void*>(mBuffer + mCursor), dataSize);
             mCursor += dataSize;

@@ -115,7 +115,7 @@ namespace hk::ro {
             __builtin_memcpy(out, buildId, cBuildIdSize);
             return ResultSuccess();
         }
-        return MAKE_RESULT(ResultGnuHashMissing());
+        HK_THROW(ResultGnuHashMissing());
     }
 
     ptr lookupSymbol(const char* symbol) {

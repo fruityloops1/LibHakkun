@@ -1127,7 +1127,7 @@ namespace hk::hook::a64 {
 
         Result uninstall() {
             if constexpr (not Uninstallable)
-                return ResultNotUninstallable();
+                HK_THROW(ResultNotUninstallable());
             HK_UNLESS(isInstalled(), ResultNotInstalled());
 
             HK_TRY(mModule->writeRo(mOffset, mOrigInstrs, NumInstrs * sizeof(Instr)));

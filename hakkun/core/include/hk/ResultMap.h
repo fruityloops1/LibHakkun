@@ -16,14 +16,14 @@ namespace hk {
             for (const Tuple<T, Result>& pair : { Map... })
                 if (pair.a == value)
                     return pair.b;
-            return ResultUnknown();
+            HK_THROW(ResultUnknown());
         }
 
         static constexpr ValueOrResult<T> toValue(Result result) {
             for (const Tuple<T, Result>& pair : { Map... })
                 if (pair.b == result)
                     return pair.a;
-            return ResultUnknown();
+            HK_THROW(ResultUnknown());
         }
     };
 
