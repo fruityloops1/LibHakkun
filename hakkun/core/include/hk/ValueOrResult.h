@@ -412,7 +412,8 @@ namespace hk {
     } // namespace detail
 
 /**
- * @brief Return if Result within expression is unsuccessful. Returns value of ValueOrResult when applicable.
+ * @brief Return if Result within expression is unsuccessful. Keeps value of expression.
+ * Returns value of ValueOrResult when applicable.
  * Function must return Result.
  */
 #undef HK_TRY
@@ -425,8 +426,11 @@ namespace hk {
         using _ResultT = ::hk::detail::TryResultType<_ValueT>::Type;                                                                                                                            \
                                                                                                                                                                                                 \
         const _ResultT _result_temp = ::hk::detail::ResultChecker<_ResultT, _ValueT, #VALUE __VA_OPT__(",") #__VA_ARGS__, __FILE__, __LINE__, _column>::check(::forward<_ValueT>(_value_temp)); \
-        if (_result_temp.failed())                                                                                                                                                              \
+        if (_result_temp.failed()) {                                                                                                                                                            \
+            using namespace ::hk::detail::DefaultFailedByResult;                                                                                                                                \
+            _FailedByResult = true;                                                                                                                                                             \
             return _result_temp;                                                                                                                                                                \
+        }                                                                                                                                                                                       \
         ::hk::detail::getTryExpressionValue(::move(_value_temp));                                                                                                                               \
     })
 

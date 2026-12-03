@@ -85,17 +85,15 @@ namespace hk::hook {
         bool isInstalled() const { return mOrigInstrs[0] != 0; }
 
         Result installAtOffset(const ro::RoModule* module, ptr offset, Span<const Instr> instrs) {
+            HK_ON_RESULT_FAIL_SETUP();
 
             HK_UNLESS(!isInstalled(), ResultAlreadyInstalled());
             mModule = module;
             mOffset = offset;
-
             util::copy(mOrigInstrs, cast<Instr*>(getAt()), N);
-            Result rc = mModule->writeRo(mOffset, instrs.data(), instrs.size() * sizeof(Instr));
-            if (rc.failed()) {
-                clear();
-                return MAKE_RESULT(rc);
-            }
+
+            HK_ON_RESULT_FAIL { clear(); };
+            HK_TRY(mModule->writeRo(mOffset, instrs.data(), instrs.size() * sizeof(Instr)));
 
             return ResultSuccess();
         }

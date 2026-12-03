@@ -282,10 +282,77 @@ namespace hk {
 
 #endif // INCLUDE_HK_DETAIL_DEFAULTRESULTS
 
+    namespace detail {
+
+        template <LambdaType L>
+        struct ScopedResultFailureCallback {
+            hk_alwaysinline constexpr ScopedResultFailureCallback(L&& func, const bool& failed)
+                : mCallback(func)
+                , mFailed(failed) { }
+
+            hk_alwaysinline constexpr ~ScopedResultFailureCallback() {
+                if (mFailed)
+                    mCallback();
+            }
+
+        private:
+            L mCallback;
+            const bool& mFailed;
+        };
+
+        struct MakeResultFailureCallback {
+            hk_alwaysinline constexpr MakeResultFailureCallback(const bool& failed)
+                : mFailed(failed) { }
+
+            template <LambdaType L>
+            hk_alwaysinline constexpr ScopedResultFailureCallback<L> operator+(L&& func) {
+                return ScopedResultFailureCallback(forward<L>(func), mFailed);
+            }
+
+        private:
+            const bool& mFailed;
+        };
+
+        namespace DefaultFailedByResult {
+            struct DefaultFailedByResult {
+                constexpr void operator=(bool) const { /* ... */ }
+            };
+
+            constexpr DefaultFailedByResult _FailedByResult;
+        } // namespace DefaultFailedByResult
+
+    } // namespace detail
+
+/** Call in head of function if you're going to use HK_ON_RESULT_FAIL in it. */
+#define HK_ON_RESULT_FAIL_SETUP() bool _FailedByResult = false
+
 /**
- * @brief Return if Result within expression is unsuccessful.
+ * @brief Execute block if HK_TRY or HK_CHECK fails.
+ */
+#define HK_ON_RESULT_FAIL auto CONCAT(CONCAT(_ResultFailureCallback, __LINE__), __COUNTER__) = ::hk::detail::MakeResultFailureCallback(_FailedByResult) + [&]()
+
+/**
+ * @brief Returns RESULT and calls failure callbacks if it is a failed Result.
+ */
+#define HK_THROW(RESULT, ...)                                                \
+    do {                                                                     \
+        auto&& _value_temp = RESULT __VA_OPT__(, ) __VA_ARGS__;              \
+        using _ValueT = ::hk::util::tRemoveReference<decltype(_value_temp)>; \
+        using _ResultT = ::hk::detail::TryResultType<_ValueT>::Type;         \
+                                                                             \
+        const _ResultT _result_temp = ::forward<_ValueT>(_value_temp);       \
+        if (_result_temp.failed()) {                                         \
+            using namespace ::hk::detail::DefaultFailedByResult;             \
+            _FailedByResult = true;                                          \
+        }                                                                    \
+        return _result_temp;                                                 \
+    } while (false)
+
+/**
+ * @brief Return if Result within expression is unsuccessful. Keeps value of expression.
  * If expression is pointer, return ResultNoValue() if it is nullptr.
  * Function must return Result.
+ * See HK_TRY in ValueOrResult.h.
  */
 #define HK_TRY(VALUE, ...)                                                                                                                                                                      \
     ({                                                                                                                                                                                          \
@@ -296,8 +363,11 @@ namespace hk {
         using _ResultT = ::hk::detail::TryResultType<_ValueT>::Type;                                                                                                                            \
                                                                                                                                                                                                 \
         const _ResultT _result_temp = ::hk::detail::ResultChecker<_ResultT, _ValueT, #VALUE __VA_OPT__(",") #__VA_ARGS__, __FILE__, __LINE__, _column>::check(::forward<_ValueT>(_value_temp)); \
-        if (_result_temp.failed())                                                                                                                                                              \
+        if (_result_temp.failed()) {                                                                                                                                                            \
+            using namespace ::hk::detail::DefaultFailedByResult;                                                                                                                                \
+            _FailedByResult = true;                                                                                                                                                             \
             return _result_temp;                                                                                                                                                                \
+        }                                                                                                                                                                                       \
         ::move(_value_temp);                                                                                                                                                                    \
     })
 
@@ -306,7 +376,7 @@ namespace hk {
  * Function must return Result.
  */
 #define HK_CHECK(VALUE, ...)                                                                                                                                                                    \
-    {                                                                                                                                                                                           \
+    do {                                                                                                                                                                                        \
         constexpr static u16 _column = ::hk::diag::SourceLocation::current().column() - __builtin_strlen(#VALUE __VA_OPT__(",") #__VA_ARGS__);                                                  \
                                                                                                                                                                                                 \
         auto&& _value_temp = VALUE __VA_OPT__(, ) __VA_ARGS__;                                                                                                                                  \
@@ -314,9 +384,12 @@ namespace hk {
         using _ResultT = ::hk::detail::TryResultType<_ValueT>::Type;                                                                                                                            \
                                                                                                                                                                                                 \
         const _ResultT _result_temp = ::hk::detail::ResultChecker<_ResultT, _ValueT, #VALUE __VA_OPT__(",") #__VA_ARGS__, __FILE__, __LINE__, _column>::check(::forward<_ValueT>(_value_temp)); \
-        if (_result_temp.failed())                                                                                                                                                              \
+        if (_result_temp.failed()) {                                                                                                                                                            \
+            using namespace ::hk::detail::DefaultFailedByResult;                                                                                                                                \
+            _FailedByResult = true;                                                                                                                                                             \
             return _result_temp;                                                                                                                                                                \
-    }
+        }                                                                                                                                                                                       \
+    } while (false)
 
 /**
  * @brief Return a Result expression if CONDITION is false.
