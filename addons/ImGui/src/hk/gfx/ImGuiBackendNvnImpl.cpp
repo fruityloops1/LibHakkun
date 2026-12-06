@@ -71,11 +71,11 @@ namespace hk::gfx {
         nvn::Device* getDevice() { return mDevice; }
         bool isInitialized() { return mInitialized; }
 
-        bool tryInitialize() {
+        bool tryInitialize(const ImGuiBackendNvnInitializeArg& arg) {
             if (mInitialized)
                 return false;
             HK_ABORT_UNLESS(mAllocator.alloc && mAllocator.free, "No allocator set!");
-            initialize();
+            initialize(arg);
             mInitialized = true;
             return true;
         }
@@ -138,7 +138,7 @@ namespace hk::gfx {
             }
         }
 
-        void initialize() {
+        void initialize(const ImGuiBackendNvnInitializeArg& arg) {
             ImGui::SetAllocatorFunctions(
                 [](size_t size, void* backend) -> void* {
                     return static_cast<ImGuiBackendNvnImpl*>(backend)->mAllocator.alloc(size, 8);
@@ -162,7 +162,9 @@ namespace hk::gfx {
             mShader.create((u8*)HK_GFX_IMGUI_SHADER_BIN, cShaderBufferSize, mDevice, getImGuiAttribStates(), 3, getImGuiStreamState(), "hk::gfx::ImGuiBackendNvnImpl");
 
             initBuffers(cInitialVtxBufferSize, cInitialIdxBufferSize);
-            initTexture(false);
+
+            if (arg.initializeFontAtlas)
+                initTexture(false);
         }
 
         void bindTexture(nvn::CommandBuffer* cmdBuffer, const TextureHandle& tex) {
@@ -209,6 +211,8 @@ namespace hk::gfx {
         void draw(const ImDrawData& drawData, nvn::CommandBuffer* cmdBuffer) {
             if (drawData.TotalVtxCount == 0)
                 return;
+
+            HK_ASSERT(cmdBuffer != nullptr);
             mBuffersSync.Wait(UINT64_MAX);
             if (drawData.TotalVtxCount > mVtxBuffer.getSize() / sizeof(ImDrawVert) or drawData.TotalIdxCount > mIdxBuffer.getSize() / sizeof(ImDrawIdx)) {
                 initBuffers(drawData.TotalVtxCount * sizeof(ImDrawVert), drawData.TotalIdxCount * sizeof(ImDrawIdx));

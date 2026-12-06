@@ -15,8 +15,8 @@ namespace hk::gfx {
         new (get()) ImGuiBackendNvnImpl;
     }
 
-    bool ImGuiBackendNvn::tryInitialize() {
-        return get()->tryInitialize();
+    bool ImGuiBackendNvn::tryInitialize(const ImGuiBackendNvnInitializeArg& arg) {
+        return get()->tryInitialize(arg);
     }
     void ImGuiBackendNvn::initTexture(bool useLinearFilter) { get()->initTexture(useLinearFilter); }
 

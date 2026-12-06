@@ -130,6 +130,8 @@ namespace hk::gfx {
         }
 
         void begin(nvn::CommandBuffer* cmdBuffer) {
+            HK_ASSERT(cmdBuffer != nullptr);
+
             mCurCommandBuffer = cmdBuffer;
             mBuffersSync.Wait(UINT64_MAX);
 

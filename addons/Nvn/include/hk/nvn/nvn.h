@@ -102,7 +102,7 @@ typedef struct {
 } NVNseparateSamplerHandle;
 
 typedef struct {
-#if OUNCE
+#if HK_NVN_TARGET == HK_NVN_TARGET_NVN2
     char reserved[0x2CD0];
 #else
     char reserved[0x2000];
@@ -115,7 +115,7 @@ typedef struct {
 } NVNqueueErrorInfo;
 
 typedef struct {
-#if OUNCE
+#if HK_NVN_TARGET == HK_NVN_TARGET_NVN2
     char reserved[0x48];
 #else
     char reserved[0x40];
@@ -123,7 +123,7 @@ typedef struct {
 } NVNqueueBuilder;
 
 typedef struct {
-#if OUNCE
+#if HK_NVN_TARGET == HK_NVN_TARGET_NVN2
     char reserved[0x218];
 #else
     char reserved[0x180];
@@ -139,7 +139,7 @@ typedef struct {
 } NVNtextureView;
 
 typedef struct {
-#if OUNCE
+#if HK_NVN_TARGET == HK_NVN_TARGET_NVN2
     char reserved[0xC0];
 #else
     char reserved[0xA0];
@@ -158,7 +158,7 @@ typedef struct {
 } NVNrectangle;
 
 typedef struct {
-#if OUNCE
+#if HK_NVN_TARGET == HK_NVN_TARGET_NVN2
     char reserved[0xA0];
 #else
     char reserved[0xC0];
@@ -237,7 +237,7 @@ typedef struct {
 } NVNcopyRegion;
 
 typedef struct {
-#if OUNCE
+#if HK_NVN_TARGET == HK_NVN_TARGET_NVN2
     char reserved[0x60];
 #else
     char reserved[0x40];

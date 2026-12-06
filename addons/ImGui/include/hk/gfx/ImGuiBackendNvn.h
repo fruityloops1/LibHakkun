@@ -7,6 +7,10 @@ namespace hk::gfx {
     class ImGuiBackendNvnImpl;
     constexpr static size cImGuiBackendNvnImplSize = 2232; // This needs to GO
 
+    struct ImGuiBackendNvnInitializeArg {
+        bool initializeFontAtlas = true;
+    };
+
     class ImGuiBackendNvn {
         u8 mStorage[cImGuiBackendNvnImplSize];
 
@@ -27,7 +31,7 @@ namespace hk::gfx {
 
         void installHooks(bool initializeAutomatically = true);
 
-        bool tryInitialize();
+        bool tryInitialize(const ImGuiBackendNvnInitializeArg& arg = { });
         void initTexture(bool useLinearFilter = false);
 
         void update();
