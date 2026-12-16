@@ -89,7 +89,15 @@ namespace hk::ro {
 
         HK_UNLESS(__builtin_memcmp(cast<const void*>(roPtr), source, writeSize) != 0, ResultSuccess());
 
+        bool callbackCalled = false;
+
 #if HK_ADDON_Chicken
+        if (sRoWriteCallback) {
+            /* This is called regardless of whether or not the write
+               succeeds, since there is no way to verify if it did.  */
+            sRoWriteCallback(this, offset, source, writeSize);
+            callbackCalled = true;
+        }
         HK_DO(hook::detail::writeRoByChicken(roPtr, Span(source, writeSize)));
 #endif
 
@@ -100,7 +108,7 @@ namespace hk::ro {
 
         const ptr rwPtr = isText ? ptr(mTextRwMapping.start() + offset) : ptr(mRodataRwMapping.start() + offset - mTextRange.size());
 
-        if (sRoWriteCallback)
+        if (sRoWriteCallback && not callbackCalled)
             sRoWriteCallback(this, offset, source, writeSize);
         __builtin_memcpy(cast<void*>(rwPtr), source, writeSize);
         if (isText)
