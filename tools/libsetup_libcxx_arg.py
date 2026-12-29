@@ -7,7 +7,7 @@ target = 'armv7-none-eabi' if is_aarch32 else 'aarch64-none-elf'
 arch = "arm" if is_aarch32 else "aarch64"
 platform = "Ounce" if is_ounce else "NX"
 
-musl_ver = 'musl-1.2.5'
+musl_ver = 'musl-1.2.6'
 llvm_version = '19.1.7'
 clang_version = '19.1.7'
 
